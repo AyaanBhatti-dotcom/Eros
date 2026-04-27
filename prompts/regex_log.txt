@@ -1,0 +1,4 @@
+Write a regex pattern to extract [FIELD] from 
+these log lines. Provide grep, sed, and Python versions:
+
+[PASTE SAMPLE LOGS]

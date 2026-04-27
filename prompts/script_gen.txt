@@ -1,0 +1,4 @@
+Write a [bash/python/powershell] script that:
+[DESCRIBE TASK]
+
+Include error handling and comments.
