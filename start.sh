@@ -5,21 +5,25 @@ OS="$(uname)"
 if [ "$OS" = "Darwin" ]; then
     BINARY="$SCRIPT_DIR/mac/llama-cli"
     export DYLD_LIBRARY_PATH="$SCRIPT_DIR/mac"
-else
-    BINARY="$SCRIPT_DIR/linux/llama-cli"
-    export LD_LIBRARY_PATH="$SCRIPT_DIR/linux"
-fi
-
-chmod +x "$BINARY"
-
-TOTAL_RAM=$(free -m 2>/dev/null | awk '/Mem:/{print $2}' || sysctl -n hw.memsize | awk '{print int($1/1024/1024)}')
-if [ "$TOTAL_RAM" -lt 12000 ]; then
+    MODEL="$SCRIPT_DIR/models/Phi-3-mini-4k-instruct-q4.gguf"
+    TOTAL_RAM=$(sysctl -n hw.memsize | awk '{print int($1/1024/1024)}')
     CTX=4096
     GPU_LAYERS=20
 else
-    CTX=8192
-    GPU_LAYERS=35
+    BINARY="$SCRIPT_DIR/linux/llama-cli"
+    export LD_LIBRARY_PATH="$SCRIPT_DIR/linux"
+    MODEL="$SCRIPT_DIR/models/Nous-Hermes-2-Mistral-7B-DPO.Q4_K_M.gguf"
+    TOTAL_RAM=$(free -m | awk '/Mem:/{print $2}')
+    if [ "$TOTAL_RAM" -lt 12000 ]; then
+        CTX=4096
+        GPU_LAYERS=20
+    else
+        CTX=8192
+        GPU_LAYERS=35
+    fi
 fi
+
+chmod +x "$BINARY"
 
 SYSTEM_PROMPT=$(cat "$SCRIPT_DIR/system_prompt.txt")
 
@@ -42,6 +46,7 @@ echo "  ║  Type your message and press Enter    ║"
 echo "  ║  Ctrl+C to exit — session collapses   ║"
 echo "  ╚═══════════════════════════════════════╝"
 echo ""
+echo "  Loading..."
 
 trap "
   clear
@@ -56,13 +61,15 @@ trap "
   exit 0
 " INT TERM EXIT
 
+# Run binary, filter out llama.cpp junk lines, then clear and reprint header
 "$BINARY" \
-  -m "$SCRIPT_DIR/models/Nous-Hermes-2-Mistral-7B-DPO.Q4_K_M.gguf" \
+  -m "$MODEL" \
   -c $CTX \
   -ngl $GPU_LAYERS \
   --temp 0.3 \
   --system-prompt "$SYSTEM_PROMPT" \
   --conversation \
   --no-display-prompt \
+  --log-disable \
   -p "You are Eros, an expert cybersecurity AI. You are direct, technical, and thorough. Ready." \
-  2>/dev/null
+  2>/dev/null | grep -v "^build\|^model\|^modali\|^avail\|^  /\|llama\|ggml\|metal\|Loading"
