@@ -1,6 +1,0 @@
-Interpret this nmap output and summarize:
-- Open ports and likely services
-- Potential vulnerabilities
-- Recommended next steps
-
-[PASTE NMAP OUTPUT]

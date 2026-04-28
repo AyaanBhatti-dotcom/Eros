@@ -1,4 +1,0 @@
-Analyze this log and identify suspicious activity, 
-flag anomalies, and suggest next investigation steps:
-
-[PASTE LOG HERE]

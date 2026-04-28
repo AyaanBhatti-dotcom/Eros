@@ -57,11 +57,12 @@ trap "
 " INT TERM EXIT
 
 "$BINARY" \
-  -m "$SCRIPT_DIR/models/nous-hermes-2-mistral-7b-dpo.Q4_K_M.gguf" \
+  -m "$SCRIPT_DIR/models/Nous-Hermes-2-Mistral-7B-DPO.Q4_K_M.gguf" \
   -c $CTX \
   -ngl $GPU_LAYERS \
   --temp 0.3 \
   --system-prompt "$SYSTEM_PROMPT" \
   --conversation \
   --no-display-prompt \
-  -p "You are Eros, an expert cybersecurity AI. You are direct, technical, and thorough. Ready."
+  -p "You are Eros, an expert cybersecurity AI. You are direct, technical, and thorough. Ready." \
+  2>/dev/null
